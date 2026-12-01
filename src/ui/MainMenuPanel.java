@@ -1,0 +1,76 @@
+package ui;
+
+import javax.swing.*;
+import java.awt.*;
+
+import manager.ImageManager;
+
+
+
+public class MainMenuPanel extends JPanel{
+    private Image backgroundImage;
+
+    public MainMenuPanel(){
+        this(() -> System.out.println("Play Clicked"),
+            () -> System.out.println("How to Play Clicked"),
+            () -> System.out.println("Credits Clicked"),
+            () -> System.exit(0));
+    }
+
+    public MainMenuPanel(Runnable onPlay, Runnable onHowToPlay, Runnable onCredits, Runnable onExit){
+        this.backgroundImage = ImageManager.getImage("assets/images/menu.jpg");
+        setLayout(new GridBagLayout());
+        setBackground(Color.BLACK);
+        
+        JPanel Buttons = new JPanel();
+        Buttons.setLayout(new GridLayout(4, 1, 0, 15));
+        Buttons.setOpaque(false);
+
+        JButton playButton = createMenuButton("Play");
+        JButton howToPlayButton = createMenuButton("How To Play");
+        JButton creditsButton = createMenuButton("Credits");
+        JButton exitButton = createMenuButton("Exit");
+
+        playButton.addActionListener(e -> {if (onPlay != null) onPlay.run();});
+        howToPlayButton.addActionListener(e -> {if (onHowToPlay != null) onHowToPlay.run();});
+        creditsButton.addActionListener(e -> {if (onCredits != null) onCredits.run();});
+        exitButton.addActionListener(e -> {if (onExit != null) onExit.run(); });
+
+        Buttons.add(playButton);
+        Buttons.add(howToPlayButton);
+        Buttons.add(creditsButton);
+        Buttons.add(exitButton);
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(120, 0, 0, 0);
+        add(Buttons, gbc);
+    }
+
+    private JButton createMenuButton(String Text){
+        JButton button = new JButton(Text);
+        button.setPreferredSize(new Dimension(220, 50));
+        button.setFont(new Font("SansSerif", Font.BOLD, 18));
+        button.setFocusPainted(false);
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        return button;
+    }
+
+
+    @Override 
+    public void paintComponent(Graphics g){
+        super.paintComponent(g);
+        if(backgroundImage != null){
+            Graphics2D g2 = (Graphics2D) g;
+        g2.setRenderingHint(
+            RenderingHints.KEY_INTERPOLATION,
+            RenderingHints.VALUE_INTERPOLATION_BICUBIC
+        );
+        g2.setRenderingHint(
+            RenderingHints.KEY_RENDERING,
+            RenderingHints.VALUE_RENDER_QUALITY
+        );
+        g2.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
+        }
+    }
+}
+
