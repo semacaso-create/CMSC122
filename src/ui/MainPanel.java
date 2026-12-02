@@ -17,11 +17,7 @@ public class MainPanel extends JPanel{
             () -> showScreen("CREDITS"),
             () -> System.exit(0)
         );
-        GamePanel gamePanel = new GamePanel(() -> {}, 
-        () -> {},
-        () -> {},
-        () -> {},
-        () -> {});
+        GamePanel gamePanel = new GamePanel(() -> showScreen("MENU"));
         HowToPlayPanel howToPlayPanel = new HowToPlayPanel(() -> showScreen("MENU"));
         CreditsPanel creditsPanel = new CreditsPanel(() ->  showScreen("MENU"));
      

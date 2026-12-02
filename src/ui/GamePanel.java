@@ -1,37 +1,42 @@
 package ui;
 
 import javax.swing.*;
-
-import manager.ImageManager;
-
 import java.awt.*;
+
 import java.awt.image.BufferedImage;
+import manager.ImageManager;
 
 public class GamePanel extends JPanel{
     private final BufferedImage backgroundImage;
     private final JLabel levelLabel;
     private final JPanel boardContainer;
+    private  PausePanel pauseOverlay;
     private int currentLevel = 1;
 
-    public GamePanel(){
-        this(() -> {}, 
-        () -> {},
-        () -> {},
-        () -> {},
-        () -> {});
-    }
 
-    public GamePanel(
-        Runnable onPause,
-        Runnable onHint,
-        Runnable onAutoSolve,
-        Runnable onClear,
-        Runnable onSubmit
-    ){
+    public GamePanel(Runnable onBackToMenu){
         this.backgroundImage = ImageManager.getImage("assets/images/background.jpg");
 
-        setLayout(new GridBagLayout());
+        setLayout(new OverlayLayout(this));
         setBackground(Color.BLACK);
+
+
+        pauseOverlay = new PausePanel(
+            () -> pauseOverlay.setVisible(false),
+            () -> { pauseOverlay.setVisible(false);
+                if(onBackToMenu != null) onBackToMenu.run();
+            }
+        );
+        pauseOverlay.setVisible(false);
+        pauseOverlay.setAlignmentX(0.5f);
+        pauseOverlay.setAlignmentY(0.5f);
+        add(pauseOverlay);
+
+
+        JPanel gameContent = new JPanel(new GridBagLayout());
+        gameContent.setOpaque(false);
+        gameContent.setAlignmentX(0.5f);
+        gameContent.setAlignmentY(0.5f);
 
         boardContainer = new JPanel(new BorderLayout());
         boardContainer.setPreferredSize(new Dimension(520, 520));
@@ -58,17 +63,20 @@ public class GamePanel extends JPanel{
         levelLabel.setForeground(Color.BLACK);
         levelBox.add(levelLabel, BorderLayout.CENTER);
 
-        JButton pauseButton = createSideButton("PAUSE");
-        JButton hintButton = createSideButton("HINT");
-        JButton autoSolveButton = createSideButton("AUTO SOLVE");
-        JButton clearButton = createSideButton("CLEAR");
-        JButton submitButton = createSideButton("SUBMIT");
+        JButton pauseButton = createSideButton("PAUSE", new Color(218, 165, 32));
+        JButton hintButton = createSideButton("HINT", new Color(218, 165, 32));
+        JButton autoSolveButton = createSideButton("AUTO SOLVE", new Color(46, 139, 87));
+        JButton clearButton = createSideButton("CLEAR", new Color(180, 90, 40));
+        JButton submitButton = createSideButton("SUBMIT", new Color(40, 120, 180));
 
-        pauseButton.addActionListener(e -> {if(onPause != null) onPause.run();});
-        hintButton.addActionListener(e -> {if(onHint != null) onHint.run();});
+        pauseButton.addActionListener(e -> {
+            pauseOverlay.setLevel(currentLevel);
+            pauseOverlay.setVisible(true);
+        });
+        /*hintButton.addActionListener(e -> {if(onHint != null) onHint.run();});
         autoSolveButton.addActionListener(e -> {if(onAutoSolve !=null) onAutoSolve.run();});
         clearButton.addActionListener(e -> {if(onHint != null) onHint.run();});
-        submitButton.addActionListener(e -> {if(onSubmit != null) onSubmit.run();});
+        submitButton.addActionListener(e -> {if(onSubmit != null) onSubmit.run();});*/
 
         rightPanel.add(levelBox);
         rightPanel.add(Box.createVerticalStrut(24));
@@ -88,18 +96,21 @@ public class GamePanel extends JPanel{
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.insets = new Insets(20, 40, 20, 50);
-        add(boardContainer, gbc);
+        gameContent.add(boardContainer, gbc);
 
         gbc.gridx = 1;
         gbc.insets = new Insets(20, 10, 20, 40);
-        add(rightPanel, gbc);
+        gameContent.add(rightPanel, gbc);
+
+        add(gameContent);
     }
 
-    private JButton createSideButton(String text){
+    private JButton createSideButton(String text, Color bg){
         JButton button = new JButton(text);
         button.setFont(new Font("SanSerif", Font.BOLD, 15));
         button.setForeground(Color.WHITE);
         button.setFocusPainted(false);
+        button.setBackground(bg);
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
         button.setMaximumSize(new Dimension(200, 48));
         button.setPreferredSize(new Dimension(200, 48));
