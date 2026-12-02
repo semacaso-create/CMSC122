@@ -5,11 +5,15 @@ import java.awt.*;
 
 import java.awt.image.BufferedImage;
 import manager.ImageManager;
+import manager.SuguruPuzzle;
+import manager.SuguruGenerator;
+
 
 public class GamePanel extends JPanel{
     private final BufferedImage backgroundImage;
     private final JLabel levelLabel;
     private final JPanel boardContainer;
+    private final JLabel statusLabel;
     private  PausePanel pauseOverlay;
     private int currentLevel = 1;
 
@@ -32,6 +36,13 @@ public class GamePanel extends JPanel{
         pauseOverlay.setAlignmentY(0.5f);
         add(pauseOverlay);
 
+        statusLabel = new JLabel("Select a cell and press keys 1-5", SwingConstants.CENTER);
+        statusLabel.setFont(new Font("Monospaced", Font.BOLD, 14));
+        statusLabel.setForeground(Color.LIGHT_GRAY);
+        statusLabel.setOpaque(true);
+        statusLabel.setBackground(new Color(15, 20, 28, 220));
+        statusLabel.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
+
 
         JPanel gameContent = new JPanel(new GridBagLayout());
         gameContent.setOpaque(false);
@@ -43,10 +54,23 @@ public class GamePanel extends JPanel{
         boardContainer.setBackground(Color.WHITE);
         boardContainer.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 3));
 
-        JLabel placeHolder = new JLabel("SUGURU HEEEERRREEE", SwingConstants.CENTER);
-        placeHolder.setFont(new Font("Monospaced", Font.BOLD, 22));
-        placeHolder.setForeground(Color.GRAY);
-        boardContainer.add(placeHolder, BorderLayout.CENTER);
+        SuguruBoardPanel boardPanel = new SuguruBoardPanel(
+        SuguruGenerator.generateForLevel(currentLevel),
+        result -> {
+                statusLabel.setText(result.message);
+            if (result.allowed) {
+                statusLabel.setForeground(new Color(80, 255, 120));
+            } else {
+                statusLabel.setForeground(new Color(255, 85, 85));  
+            }
+        }
+    );
+        boardContainer.add(boardPanel, BorderLayout.CENTER);
+
+        JPanel leftBoardArea = new JPanel(new BorderLayout(0, 10));
+        leftBoardArea.setOpaque(false);
+        leftBoardArea.add(boardContainer, BorderLayout.CENTER);
+        leftBoardArea.add(statusLabel, BorderLayout.SOUTH);
 
         JPanel rightPanel = new JPanel();
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
@@ -58,7 +82,7 @@ public class GamePanel extends JPanel{
         levelBox.setMaximumSize(new Dimension(220, 65));
         levelBox.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        levelLabel = new JLabel ("<html>LEVEL<br>INDICATOR + " + currentLevel + "</html>");
+        levelLabel = new JLabel ("<html>LEVEL " + currentLevel + "</html>");
         levelLabel.setFont(new Font("Monospaced", Font.BOLD, 18));
         levelLabel.setForeground(Color.BLACK);
         levelBox.add(levelLabel, BorderLayout.CENTER);
@@ -73,10 +97,10 @@ public class GamePanel extends JPanel{
             pauseOverlay.setLevel(currentLevel);
             pauseOverlay.setVisible(true);
         });
-        /*hintButton.addActionListener(e -> {if(onHint != null) onHint.run();});
-        autoSolveButton.addActionListener(e -> {if(onAutoSolve !=null) onAutoSolve.run();});
-        clearButton.addActionListener(e -> {if(onHint != null) onHint.run();});
-        submitButton.addActionListener(e -> {if(onSubmit != null) onSubmit.run();});*/
+        hintButton.addActionListener(e -> boardPanel.useHint());
+        autoSolveButton.addActionListener(e -> boardPanel.solveFromCurrentState());
+        clearButton.addActionListener(e -> boardPanel.clearSelectedCell());
+        //submitButton.addActionListener(e -> handleSubmit());
 
         rightPanel.add(levelBox);
         rightPanel.add(Box.createVerticalStrut(24));
