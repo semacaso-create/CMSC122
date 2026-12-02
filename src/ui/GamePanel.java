@@ -4,6 +4,8 @@ import javax.swing.*;
 import java.awt.*;
 
 import java.awt.image.BufferedImage;
+import java.util.prefs.Preferences;
+
 import manager.ImageManager;
 import manager.SuguruPuzzle;
 import manager.SuguruGenerator;
@@ -14,8 +16,13 @@ public class GamePanel extends JPanel{
     private final JLabel levelLabel;
     private final JPanel boardContainer;
     private final JLabel statusLabel;
+    private final SuguruBoardPanel boardPanel;
     private  PausePanel pauseOverlay;
-    private int currentLevel = 1;
+    private WinPanel winOverlay;
+
+    private final Preferences prefs = Preferences.userNodeForPackage(GamePanel.class);
+    private int currentLevel = prefs.getInt("savedLevel", 1);
+
 
 
     public GamePanel(Runnable onBackToMenu){
@@ -43,6 +50,39 @@ public class GamePanel extends JPanel{
         statusLabel.setBackground(new Color(15, 20, 28, 220));
         statusLabel.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
 
+        boardPanel = new SuguruBoardPanel(
+        SuguruGenerator.generateForLevel(currentLevel),
+            result -> {
+                    statusLabel.setText(result.message);
+                if (result.allowed) {
+                    statusLabel.setForeground(new Color(80, 255, 120));
+                } else {
+                    statusLabel.setForeground(new Color(255, 85, 85));  
+                }
+            }
+        );
+
+        winOverlay = new WinPanel(
+            () -> {
+                winOverlay.setVisible(false);
+                boardPanel.setPuzzle(SuguruGenerator.generateForLevel(currentLevel));
+                statusLabel.setForeground(Color.LIGHT_GRAY);
+                statusLabel.setText("Level " + currentLevel);
+            },
+             () -> {
+                winOverlay.setVisible(false);
+                boardPanel.setPuzzle(SuguruGenerator.generateForLevel(currentLevel));
+                statusLabel.setForeground(Color.LIGHT_GRAY);
+                statusLabel.setText("Level " + currentLevel + " — Select a cell and press keys 1-5");
+                if (onBackToMenu != null) onBackToMenu.run();
+            }
+        );
+
+        winOverlay.setVisible(false);
+        winOverlay.setAlignmentX(0.5f);
+        winOverlay.setAlignmentY(0.5f);
+        add(winOverlay);
+
 
         JPanel gameContent = new JPanel(new GridBagLayout());
         gameContent.setOpaque(false);
@@ -54,23 +94,13 @@ public class GamePanel extends JPanel{
         boardContainer.setBackground(Color.WHITE);
         boardContainer.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 3));
 
-        SuguruBoardPanel boardPanel = new SuguruBoardPanel(
-        SuguruGenerator.generateForLevel(currentLevel),
-        result -> {
-                statusLabel.setText(result.message);
-            if (result.allowed) {
-                statusLabel.setForeground(new Color(80, 255, 120));
-            } else {
-                statusLabel.setForeground(new Color(255, 85, 85));  
-            }
-        }
-    );
+        
         boardContainer.add(boardPanel, BorderLayout.CENTER);
 
-        JPanel leftBoardArea = new JPanel(new BorderLayout(0, 10));
-        leftBoardArea.setOpaque(false);
-        leftBoardArea.add(boardContainer, BorderLayout.CENTER);
-        leftBoardArea.add(statusLabel, BorderLayout.SOUTH);
+        JPanel messageBoardArea = new JPanel(new BorderLayout(0, 10));
+        messageBoardArea.setOpaque(false);
+        messageBoardArea.add(boardContainer, BorderLayout.CENTER);
+        messageBoardArea.add(statusLabel, BorderLayout.SOUTH);
 
         JPanel rightPanel = new JPanel();
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
@@ -100,7 +130,14 @@ public class GamePanel extends JPanel{
         hintButton.addActionListener(e -> boardPanel.useHint());
         autoSolveButton.addActionListener(e -> boardPanel.solveFromCurrentState());
         clearButton.addActionListener(e -> boardPanel.clearSelectedCell());
-        //submitButton.addActionListener(e -> handleSubmit());
+        submitButton.addActionListener(e -> {
+            if (boardPanel.submitBoard()){
+                int clearedLevel = currentLevel;
+                setLevel(currentLevel + 1);
+                winOverlay.setLevel(clearedLevel);
+                winOverlay.setVisible(true);
+            }
+        });
 
         rightPanel.add(levelBox);
         rightPanel.add(Box.createVerticalStrut(24));
@@ -120,7 +157,7 @@ public class GamePanel extends JPanel{
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.insets = new Insets(20, 40, 20, 50);
-        gameContent.add(boardContainer, gbc);
+        gameContent.add(messageBoardArea, gbc);
 
         gbc.gridx = 1;
         gbc.insets = new Insets(20, 10, 20, 40);
@@ -144,7 +181,9 @@ public class GamePanel extends JPanel{
 
     public void setLevel(int level){
         this.currentLevel = level;
-        levelLabel.setText("<html>LEVEL<br>INDICATOR" + currentLevel + "</html>");
+        prefs.putInt("savedLevel", level);
+        levelLabel.setText("<html>LEVEL " + currentLevel + "</html>");
+        pauseOverlay.setLevel(level);
     }
 
     @Override 

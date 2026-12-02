@@ -128,6 +128,17 @@ public class SuguruBoardPanel extends JPanel{
         requestFocusInWindow();
     }
 
+    public boolean submitBoard() {
+        if (puzzle == null) return false;
+        if (puzzle.isSolved()) {
+            notifyStatus(new MoveResult(true, "SOLVED!! Advancing to the next level!"));
+            return true;
+        } else {
+            notifyStatus(new MoveResult(false, "ERROR!! Fill all empty cells validly before submitting."));
+            return false;
+        }
+    }
+    
     public void notifyStatus(MoveResult result){
         if(onStatusUpdate != null && result != null){
             onStatusUpdate.accept(result);
