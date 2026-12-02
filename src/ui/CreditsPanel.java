@@ -1,55 +1,88 @@
 package ui;
 
+import manager.ImageManager;
 import javax.swing.*;
 import java.awt.*;
 
-import manager.ImageManager;
-
-public class CreditsPanel extends JPanel{
+public class CreditsPanel extends JPanel {
     private Image backgroundImage;
 
-    public CreditsPanel(Runnable onBack){
+    public CreditsPanel(Runnable onBack) {
+
         this.backgroundImage = ImageManager.getImage("assets/images/background.jpg");
-
-        setLayout(new BorderLayout(20, 20));
+        setLayout(new GridBagLayout());
         setBackground(Color.BLACK);
-        setBorder(BorderFactory.createEmptyBorder(40, 80, 40, 80));
 
-        JLabel titleLabel = new JLabel("CREDITS - SUGURU", SwingConstants.CENTER);
-        titleLabel.setFont(new Font("Monospaced", Font.BOLD, 36));
-        titleLabel.setForeground(Color.PINK);
-        add(titleLabel, BorderLayout.NORTH);
+        // Centered Dark Card matching HowToPlayPanel, PausePanel, & WinPanel
+        JPanel card = new JPanel();
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setBackground(new Color(18, 22, 28, 235));
+        card.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(218, 165, 32), 2),
+            BorderFactory.createEmptyBorder(40, 70, 40, 70)
+        ));
 
+        JLabel titleLabel = new JLabel("CREDITS");
+        titleLabel.setFont(new Font("Monospaced", Font.BOLD, 34));
+        titleLabel.setForeground(new Color(0, 210, 210));
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        JLabel roleLabel = new JLabel("DESIGNED & DEVELOPED BY");
+        roleLabel.setFont(new Font("Monospaced", Font.BOLD, 15));
+        roleLabel.setForeground(Color.LIGHT_GRAY);
+        roleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        bottomPanel.setOpaque(false);
+        JLabel authorLabel = new JLabel("Sydric Wyn E. Macaso");
+        authorLabel.setFont(new Font("Monospaced", Font.BOLD, 24));
+        authorLabel.setForeground(new Color(218, 165, 32));
+        authorLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JButton backButton = new JButton("Main Menu");
-        backButton.setPreferredSize(new Dimension(220, 40));
-        backButton.setFont(new Font("Monospaced", Font.BOLD, 18));
-        backButton.setFocusPainted(false);
-        backButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        backButton.addActionListener(e -> {if (onBack != null) onBack.run(); });
+        JLabel courseLabel = new JLabel("CMSC 122 — Data Structures and Algorithms");
+        courseLabel.setFont(new Font("SansSerif", Font.PLAIN, 16));
+        courseLabel.setForeground(new Color(230, 235, 240));
+        courseLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        bottomPanel.add(backButton);
-        add(bottomPanel, BorderLayout.SOUTH);
+        JLabel techLabel = new JLabel("Built with Java & Java Swing");
+        techLabel.setFont(new Font("SansSerif", Font.ITALIC, 14));
+        techLabel.setForeground(Color.GRAY);
+        techLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JButton btnMainMenu = new JButton("MAIN MENU");
+        btnMainMenu.setPreferredSize(new Dimension(220, 46));
+        btnMainMenu.setMaximumSize(new Dimension(220, 46));
+        btnMainMenu.setFont(new Font("SansSerif", Font.BOLD, 16));
+        btnMainMenu.setForeground(Color.WHITE);
+        btnMainMenu.setBackground(new Color(45, 55, 72));
+        btnMainMenu.setFocusPainted(false);
+        btnMainMenu.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnMainMenu.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnMainMenu.addActionListener(e -> {
+            if (onBack != null) onBack.run();
+        });
+
+        card.add(titleLabel);
+        card.add(Box.createVerticalStrut(28));
+        card.add(roleLabel);
+        card.add(Box.createVerticalStrut(6));
+        card.add(authorLabel);
+        card.add(Box.createVerticalStrut(22));
+        card.add(courseLabel);
+        card.add(Box.createVerticalStrut(6));
+        card.add(techLabel);
+        card.add(Box.createVerticalStrut(34));
+        card.add(btnMainMenu);
+
+        add(card);
     }
 
-    @Override 
-    public void paintComponent(Graphics g){
+    @Override
+    protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        if(backgroundImage != null){
+        if (backgroundImage != null) {
             Graphics2D g2 = (Graphics2D) g;
-        g2.setRenderingHint(
-            RenderingHints.KEY_INTERPOLATION,
-            RenderingHints.VALUE_INTERPOLATION_BICUBIC
-        );
-        g2.setRenderingHint(
-            RenderingHints.KEY_RENDERING,
-            RenderingHints.VALUE_RENDER_QUALITY
-        );
-        g2.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            g2.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
         }
     }
 }

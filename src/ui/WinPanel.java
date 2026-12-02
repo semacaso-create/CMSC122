@@ -6,6 +6,8 @@ import java.awt.event.MouseAdapter;
 
 public class WinPanel extends JPanel{
     private final JLabel levelLabel;
+    private final JLabel titleLabel;
+    private final JButton nextLevelButton;
 
     public WinPanel(Runnable onNextLevel, Runnable onMainMenu){
         setOpaque(false);
@@ -21,7 +23,7 @@ public class WinPanel extends JPanel{
             BorderFactory.createEmptyBorder(30, 55, 30, 55)
         ));
 
-        JLabel titleLabel = new JLabel("LEVEL COMPLETE!!!");
+        titleLabel = new JLabel("LEVEL COMPLETE!!!");
         titleLabel.setFont(new Font("Monospaced", Font.BOLD, 20));
         titleLabel.setForeground(Color.WHITE);
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -30,8 +32,9 @@ public class WinPanel extends JPanel{
         levelLabel.setFont(new Font("Monospaced", Font.BOLD, 20));
         levelLabel.setForeground(Color.WHITE);
         levelLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
         
-        JButton nextLevelButton = createButton("NEXT LEVEL", new Color(40, 140, 80));
+        nextLevelButton = createButton("NEXT LEVEL", new Color(40, 140, 80));
         JButton mainMenuButton = createButton("MAIN MENU", new Color(160, 50, 50));
 
         nextLevelButton.addActionListener(e -> {if ( onNextLevel != null) onNextLevel.run();});
@@ -48,9 +51,22 @@ public class WinPanel extends JPanel{
         add(winPanel);
     }
 
+    
     public void setLevel(int level){
         levelLabel.setText("LEVEL " + level + " CLEARED");
     }
+
+    public void setFinalWin(boolean isFinal) {
+        if (isFinal) {
+            titleLabel.setText("GAME COMPLETE!");
+            levelLabel.setText("ALL 10 LEVELS CLEARED!");
+            nextLevelButton.setVisible(false); // Hide Next Level on final victory
+        } else {
+            titleLabel.setText("LEVEL COMPLETE!");
+            nextLevelButton.setVisible(true);
+        }
+    }
+
     private JButton createButton(String text, Color bg){
         JButton button = new JButton(text);
         button.setFont(new Font("Sanserif", Font.BOLD, 16));
@@ -64,4 +80,5 @@ public class WinPanel extends JPanel{
 
         return button;
     }
+
 }

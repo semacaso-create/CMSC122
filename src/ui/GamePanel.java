@@ -133,9 +133,16 @@ public class GamePanel extends JPanel{
         submitButton.addActionListener(e -> {
             if (boardPanel.submitBoard()){
                 int clearedLevel = currentLevel;
-                setLevel(currentLevel + 1);
-                winOverlay.setLevel(clearedLevel);
-                winOverlay.setVisible(true);
+                    if (clearedLevel >= 10) {
+                        winOverlay.setFinalWin(true);
+                        winOverlay.setVisible(true);
+                        resetProgress(); 
+                    } else {
+                        setLevel(currentLevel + 1);
+                        winOverlay.setFinalWin(false);
+                        winOverlay.setLevel(clearedLevel);
+                        winOverlay.setVisible(true);
+                    }
             }
         });
 
@@ -164,6 +171,13 @@ public class GamePanel extends JPanel{
         gameContent.add(rightPanel, gbc);
 
         add(gameContent);
+    }
+
+    public void resetProgress() {
+        setLevel(1);
+        boardPanel.setPuzzle(SuguruGenerator.generateForLevel(1));
+        statusLabel.setForeground(Color.LIGHT_GRAY);
+        statusLabel.setText("Level 1 — Select a cell and press keys 1-5");
     }
 
     private JButton createSideButton(String text, Color bg){

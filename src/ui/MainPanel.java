@@ -11,16 +11,20 @@ public class MainPanel extends JPanel{
         setLayout(cardLayout);
         setBackground(Color.BLACK);
 
-        MainMenuPanel menuPanel = new MainMenuPanel(
-            () -> showScreen("PLAY"),
-            () -> showScreen("HOW_TO_PLAY"),
-            () -> showScreen("CREDITS"),
-            () -> System.exit(0)
-        );
         GamePanel gamePanel = new GamePanel(() -> showScreen("MENU"));
         HowToPlayPanel howToPlayPanel = new HowToPlayPanel(() -> showScreen("MENU"));
         CreditsPanel creditsPanel = new CreditsPanel(() ->  showScreen("MENU"));
      
+        MainMenuPanel menuPanel = new MainMenuPanel(
+            () -> showScreen("PLAY"),
+            () -> showScreen("HOW_TO_PLAY"),
+            () -> showScreen("CREDITS"),
+            () -> {
+                gamePanel.resetProgress();
+                System.exit(0);
+            }
+        );
+
         add(menuPanel, "MENU");
         add(gamePanel, "PLAY");
         add(howToPlayPanel, "HOW_TO_PLAY");

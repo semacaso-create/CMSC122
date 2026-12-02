@@ -26,10 +26,10 @@ public class MainMenuPanel extends JPanel{
         Buttons.setLayout(new GridLayout(4, 1, 0, 15));
         Buttons.setOpaque(false);
 
-        JButton playButton = createMenuButton("Play");
-        JButton howToPlayButton = createMenuButton("How To Play");
-        JButton creditsButton = createMenuButton("Credits");
-        JButton exitButton = createMenuButton("Exit");
+        JButton playButton = createMenuButton("Play", new Color(46, 139, 87));
+        JButton howToPlayButton = createMenuButton("How To Play", new Color(0, 140, 145));
+        JButton creditsButton = createMenuButton("Credits", new Color(195, 145, 25));
+        JButton exitButton = createMenuButton("Exit", new Color(160, 50, 50));
 
         playButton.addActionListener(e -> {if (onPlay != null) onPlay.run();});
         howToPlayButton.addActionListener(e -> {if (onHowToPlay != null) onHowToPlay.run();});
@@ -46,10 +46,11 @@ public class MainMenuPanel extends JPanel{
         add(Buttons, gbc);
     }
 
-    private JButton createMenuButton(String Text){
+    private JButton createMenuButton(String Text, Color bg){
         JButton button = new JButton(Text);
         button.setPreferredSize(new Dimension(220, 50));
         button.setFont(new Font("SansSerif", Font.BOLD, 18));
+        button.setBackground(bg);
         button.setFocusPainted(false);
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
         return button;
