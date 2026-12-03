@@ -133,7 +133,7 @@ public class GamePanel extends JPanel{
         submitButton.addActionListener(e -> {
             if (boardPanel.submitBoard()){
                 int clearedLevel = currentLevel;
-                    if (clearedLevel >= 10) {
+                    if (clearedLevel >= 9) {
                         winOverlay.setFinalWin(true);
                         winOverlay.setVisible(true);
                         resetProgress(); 

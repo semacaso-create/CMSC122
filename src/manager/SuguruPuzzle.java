@@ -7,6 +7,8 @@ import java.util.Deque;
 import java.util.List;
 
 public class SuguruPuzzle {
+
+    //represents user action  and is stored inside a LIFO stack
     public static class Move {
         public final int row, col, oldValue, newValue;
         public Move(int row, int col, int oldValue, int newValue) {
@@ -17,6 +19,7 @@ public class SuguruPuzzle {
         }
     }
 
+    //checks wether a move is legal
     public static class MoveResult {
         public final boolean allowed;
         public final String message;
@@ -26,17 +29,18 @@ public class SuguruPuzzle {
         }
     }
     
-
+    //data structures
     private final int rows;
     private final int cols;
-    private final int[][] regionMap;
-    private final int[][] grid;
-    private final boolean[][] fixedClues;
-    private final List<List<Point>> regionCells;
-    private final Deque<Move> moveHistory;
+    private final int[][] regionMap; //2d matrix look up which cluster a cell belongs to
+    private final int[][] grid;     //stores the board numbers, 0 means empty
+    private final boolean[][] fixedClues;   //this is true if cell is a starting clue
+    private final List<List<Point>> regionCells; // adjacency style list, Maps regionID -> exact list of (r, c) cells in that cluster
+    private final Deque<Move> moveHistory; // records every valid edit
 
 
-    
+    //Constructor: copies the generated regions and starting clues into the 2d array
+    //it also builds the regionCells lookup list in O(rows * cols)
     public SuguruPuzzle(int[][] regions, int[][] initialGrid){
         this.rows = regions.length;
         this.cols = regions[0].length;
@@ -58,6 +62,7 @@ public class SuguruPuzzle {
             }
         }
 
+        // Group cell coordinates by cluster ID so rule checks only look at <= 5 cells instead of the whole board
     this.regionCells = new ArrayList<>(maxRegionID + 1);
         for (int i = 0; i <= maxRegionID; i++) {
             this.regionCells.add(new ArrayList<>());
@@ -69,6 +74,8 @@ public class SuguruPuzzle {
         }
     }
 
+        //Checker whether it is a valid cell, if it is not a fixed starting clue, 
+        //if the number is not exceeding or less than the cluster size, and if no sorrounding neighbor is equal to this number
         public MoveResult tryPlaceNumber(int r, int c, int num){
             if(!inBounds(r, c)){
                 return new MoveResult(false, "ERROR!! Please select a cell on the grid first.");
@@ -99,6 +106,7 @@ public class SuguruPuzzle {
                 }
             }
 
+            //if move was legal save into history stack and update the board
             int oldVal = grid[r][c];
             moveHistory.push(new Move(r, c, oldVal, num));
             grid[r][c] = num;
@@ -106,6 +114,7 @@ public class SuguruPuzzle {
         
         }
     
+        //emptie a cell
     public MoveResult clearCell(int r, int c){
         if(!inBounds(r, c)){
             return new MoveResult(false, "Select acell to clear.");
@@ -123,6 +132,7 @@ public class SuguruPuzzle {
         return new MoveResult(true, "SUCCESS!! Cleard cell (" + (r+1) + "," + (c+1) +").");
     }
 
+    //pops the most recent move from the stack and restores it to the previous number
     public MoveResult undoLastMove(){
         if(moveHistory.isEmpty()){
             return new MoveResult(false, "Failed!! No moves to undo");
@@ -132,6 +142,8 @@ public class SuguruPuzzle {
             return new MoveResult(true, "SUCCESS!! Undid last action");
     }
 
+    //solves the puzzle
+    //finds all empty cells tries all numbers within the size of cluster cell as long as it passes isSafeForSolver
     public boolean solveFromCurrentState(){
         for(int r = 0; r< rows; r++){
             for(int c = 0; c< cols; c++){
@@ -154,6 +166,8 @@ public class SuguruPuzzle {
         }
         return true;
     }
+
+    //copies the current board and would then run solveFromCurrentState
 
     public MoveResult applyHintFromCurrentState(){
         int[][] backup = new int[rows][cols];
@@ -203,6 +217,7 @@ public class SuguruPuzzle {
         return true;
     }
 
+    //used by the solver and final Submit verification.
     public boolean isSolved(){
         for(int r = 0; r < rows; r++){
             for(int c = 0; c < cols; c++){
