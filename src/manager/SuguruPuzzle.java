@@ -179,7 +179,7 @@ public class SuguruPuzzle {
             for(int r = 0; r<rows; r++){
                 System.arraycopy(backup[r], 0, grid[r], 0, cols);
             }
-            return new MoveResult(false, "ERROR!! No valid solutions exist from your current placemnets! Try undo or clear");
+            return new MoveResult(false, "DEAD END: Unsolvable state. Undo or Clear!");
 
         }
 

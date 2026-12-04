@@ -1,8 +1,11 @@
 package ui;
 
 import javax.swing.*;
+import manager.SoundManager;
+
 import java.awt.*;
 import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 public class PausePanel extends JPanel{
     private final JLabel levelLabel;
@@ -63,6 +66,14 @@ public class PausePanel extends JPanel{
         button.setMaximumSize(new Dimension(210, 46));
         button.setPreferredSize(new Dimension(210, 46));
         button.setAlignmentX(Component.CENTER_ALIGNMENT);
+                button.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                if (button.isEnabled()) {
+                    SoundManager.playSFX("click.wav");
+                }
+            }
+        });
 
         return button;
     }

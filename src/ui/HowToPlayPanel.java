@@ -4,7 +4,9 @@ import javax.swing.*;
 import java.awt.*;
 
 import manager.ImageManager;
-
+import manager.SoundManager;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 public class HowToPlayPanel extends JPanel{
     private Image backgroundImage;
@@ -43,17 +45,17 @@ public class HowToPlayPanel extends JPanel{
 
         contentBox.add(createSectionHeader("THE TWO RULES OF SUGURU"));
         contentBox.add(createBodyText(
-            "1. CLUSTER RULE: Each bold-outlined cluster of N cells must contain the numbers " +
+            "1. CLUSTER RULE: Each outlined cluster of N cells must contain the numbers " +
             "1 through N with no duplicate numbers inside the same cluster.\n\n" +
             "2. ADJACENCY RULE: No two identical numbers may touch each other horizontally, " +
-            "vertically, or diagonally—even if they belong to different clusters."
+            "vertically, or diagonally even if they belong to different clusters."
         ));
         contentBox.add(Box.createVerticalStrut(16));
 
         contentBox.add(createSectionHeader("CONTROLS & BUTTONS"));
         contentBox.add(createBodyText(
-            "• Click any empty cell (or use Arrow Keys) and press number keys 1–5 to place a digit.\n" +
-            "• Press Backspace / Delete or click CLEAR to erase a player-entered cell.\n" +
+            "• Click any empty cell  and press number keys 1–5 to place a digit.\n" +
+            "• Press Backspace / Delete or click CLEAR to erase a player entered cell.\n" +
             "• Use HINT for one valid clue, AUTO SOLVE to solve from your current board, " +
             "and SUBMIT to verify your completed grid."
         ));
@@ -75,6 +77,14 @@ public class HowToPlayPanel extends JPanel{
                 if (onBack != null) onBack.run();
      
            });
+                   btnMainMenu.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                if (btnMainMenu.isEnabled()) {
+                    SoundManager.playSFX("click.wav");
+                }
+            }
+        });
 
             bottomPanel.add(btnMainMenu);
             textPanel.add(bottomPanel, BorderLayout.SOUTH);

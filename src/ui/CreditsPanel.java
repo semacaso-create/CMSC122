@@ -1,8 +1,14 @@
 package ui;
 
 import manager.ImageManager;
+import manager.SoundManager;
+
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseAdapter;
+
+
 
 public class CreditsPanel extends JPanel {
     private Image backgroundImage;
@@ -58,6 +64,18 @@ public class CreditsPanel extends JPanel {
         btnMainMenu.setAlignmentX(Component.CENTER_ALIGNMENT);
         btnMainMenu.addActionListener(e -> {
             if (onBack != null) onBack.run();
+        });
+                    btnMainMenu.addActionListener(e -> {
+                if (onBack != null) onBack.run();
+     
+           });
+                   btnMainMenu.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                if (btnMainMenu.isEnabled()) {
+                    SoundManager.playSFX("click.wav");
+                }
+            }
         });
 
         card.add(titleLabel);

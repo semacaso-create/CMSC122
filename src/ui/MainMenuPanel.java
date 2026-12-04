@@ -1,11 +1,13 @@
 package ui;
 
 import javax.swing.*;
+
 import java.awt.*;
 
 import manager.ImageManager;
-
-
+import manager.SoundManager;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 public class MainMenuPanel extends JPanel{
     private Image backgroundImage;
@@ -53,6 +55,14 @@ public class MainMenuPanel extends JPanel{
         button.setBackground(bg);
         button.setFocusPainted(false);
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        button.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                if (button.isEnabled()) {
+                    SoundManager.playSFX("click.wav");
+                }
+            }
+        });
         return button;
     }
 

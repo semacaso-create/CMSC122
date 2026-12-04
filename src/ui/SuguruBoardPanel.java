@@ -5,6 +5,7 @@ import java.awt.*;
 import java.awt.event.*;
 import java.util.function.Consumer;
 
+import manager.SoundManager;
 import manager.SuguruPuzzle;
 import manager.SuguruPuzzle.MoveResult;;
 
@@ -120,9 +121,10 @@ public class SuguruBoardPanel extends JPanel{
         boolean solved = puzzle.solveFromCurrentState();
         if(solved){
             notifyStatus(new MoveResult(true, "Solved from your latest board configuration"));
+            SoundManager.playSFX("autoSolve.wav"); 
 
         }else{
-            notifyStatus(new MoveResult(false, "DEAD END: No valid solution exists from your current numbers. Use Undo or Clear!"));
+            notifyStatus(new MoveResult(false, "DEAD END: Unsolvable state. Undo or Clear!"));
         }
         repaint();
         requestFocusInWindow();

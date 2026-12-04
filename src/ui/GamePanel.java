@@ -1,14 +1,19 @@
 package ui;
 
 import javax.swing.*;
+
+
 import java.awt.*;
 
 import java.awt.image.BufferedImage;
 import java.util.prefs.Preferences;
 
+import manager.SoundManager;
 import manager.ImageManager;
-import manager.SuguruPuzzle;
 import manager.SuguruGenerator;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseAdapter;
+
 
 
 public class GamePanel extends JPanel{
@@ -57,6 +62,7 @@ public class GamePanel extends JPanel{
                 if (result.allowed) {
                     statusLabel.setForeground(new Color(80, 255, 120));
                 } else {
+                    SoundManager.playSFX("error.wav");
                     statusLabel.setForeground(new Color(255, 85, 85));  
                 }
             }
@@ -132,8 +138,11 @@ public class GamePanel extends JPanel{
         clearButton.addActionListener(e -> boardPanel.clearSelectedCell());
         submitButton.addActionListener(e -> {
             if (boardPanel.submitBoard()){
+                SoundManager.playSFX("submitCorrect.wav");
+
                 int clearedLevel = currentLevel;
                     if (clearedLevel >= 9) {
+                        SoundManager.playSFX("complete.wav");
                         winOverlay.setFinalWin(true);
                         winOverlay.setVisible(true);
                         resetProgress(); 
@@ -190,6 +199,15 @@ public class GamePanel extends JPanel{
         button.setMaximumSize(new Dimension(200, 48));
         button.setPreferredSize(new Dimension(200, 48));
         button.setAlignmentX(Component.CENTER_ALIGNMENT);
+        button.addMouseListener(new MouseAdapter() {
+        @Override
+        public void mouseEntered(MouseEvent e) {
+            if (button.isEnabled()) {
+                SoundManager.playSFX("click.wav");
+            }
+        }
+        });
+
         return button;
     }
 
