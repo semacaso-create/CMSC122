@@ -49,9 +49,14 @@ public class CreditsPanel extends JPanel {
         courseLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel techLabel = new JLabel("Built with Java & Java Swing");
-        techLabel.setFont(new Font("SansSerif", Font.ITALIC, 14));
-        techLabel.setForeground(Color.GRAY);
+        techLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        techLabel.setForeground(new Color(230, 235, 240));
         techLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+                
+        JLabel audioLabel = new JLabel("Audio & SFX: Pixabay.com");
+        audioLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        audioLabel.setForeground(new Color(200, 210, 220));
+        audioLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JButton btnMainMenu = new JButton("MAIN MENU");
         btnMainMenu.setPreferredSize(new Dimension(220, 46));
@@ -77,7 +82,7 @@ public class CreditsPanel extends JPanel {
                 }
             }
         });
-
+        
         card.add(titleLabel);
         card.add(Box.createVerticalStrut(28));
         card.add(roleLabel);
@@ -87,6 +92,8 @@ public class CreditsPanel extends JPanel {
         card.add(courseLabel);
         card.add(Box.createVerticalStrut(6));
         card.add(techLabel);
+        card.add(Box.createVerticalStrut(6));
+        card.add(audioLabel);     
         card.add(Box.createVerticalStrut(34));
         card.add(btnMainMenu);
 
